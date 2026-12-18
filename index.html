@@ -1,208 +1,744 @@
+
 <!DOCTYPE html>
 <html lang="es">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>READMIND</title>
-  
-  <style>
-    /* Estilos generales del cuerpo */
-    body {
-      margin: 0;
-      font-family: Arial, sans-serif;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      padding: 16px;
-      min-height: 100vh;
-      box-sizing: border-box;
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Colores Mitológicos - Música</title>
+
+<style>
+
+:root {
+
+    /* =====================================
+       ANCHO GENERAL DE LA PÁGINA
+       ===================================== */
+
+    --ancho-portada: 100%;
+    --ancho-maximo-portada: 430px;
+
+    /* =====================================
+       UBICACIÓN Y TAMAÑO DEL REPRODUCTOR
+       ===================================== */
+
+    --posicion-aro-x: 50%;
+    --posicion-aro-y: 38%;
+    --diametro-aro: 45%;
+    --bajar-aro: 0px;
+
+    /* =====================================
+       TAMAÑO DE LA FLECHA PLAY
+       ===================================== */
+
+    --play-ancho: 38px;
+    --play-alto: 26px;
+    --play-desplazamiento: 8px;
+
+    /* =====================================
+       COLORES DEL REPRODUCTOR
+       ===================================== */
+
+    --color-aro-rosa: #ed70b1;
+    --color-aro-violeta: #9145dc;
+    --color-centro: #ffffff;
+    --color-progreso: #ed70b1;
+
+    /* =====================================
+       GROSOR DE LOS CÍRCULOS
+       ===================================== */
+
+    --grosor-rosa: 10;
+    --grosor-violeta: 13;
+    --diametro-centro: 65%;
+
+    /* =====================================
+       UBICACIÓN DEL TEXTO
+       ===================================== */
+
+    --posicion-texto-y: -80px;
+
+    /* =====================================
+       IMAGEN MANO CON CARTEL
+       ===================================== */
+
+    --ancho-mano: 75%;
+    --posicion-mano-x: 0px;
+    --posicion-mano-y: -135px;
+
+    /* =====================================
+       TEXTO INFERIOR
+       ===================================== */
+
+    --tamano-texto: 18px;
+    --ancho-texto: 100%;
+
+    /* =====================================
+       BOTÓN INVISIBLE SOBRE EL CARTEL
+       ===================================== */
+
+    --ancho-boton-cartel: 75%;
+    --alto-boton-cartel: 90%;
+    --posicion-boton-cartel-x: 50%;
+    --posicion-boton-cartel-y: 50%;
+
+}
+
+
+/* =====================================
+   CONFIGURACIÓN GENERAL
+   ===================================== */
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    padding: 0;
+    background: #ffffff;
+    font-family: Arial, Helvetica, sans-serif;
+    overflow-x: hidden;
+    text-align: center;
+}
+
+
+/* =====================================
+   CONTENEDOR GENERAL FIJO
+   ===================================== */
+
+.contenedor-pagina {
+    position: relative;
+    width: 100%;
+    max-width: var(--ancho-maximo-portada);
+    margin-left: auto;
+    margin-right: auto;
+}
+
+
+/* =====================================
+   PORTADA
+   ===================================== */
+
+.card {
+    position: relative;
+    width: var(--ancho-portada);
+    max-width: 100%;
+    overflow: hidden;
+}
+
+.cover {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
+
+/* =====================================
+   ARO REPRODUCTOR
+   ===================================== */
+
+.ring {
+    position: absolute;
+
+    top: calc(var(--posicion-aro-y) + var(--bajar-aro));
+    left: var(--posicion-aro-x);
+
+    transform: translate(-50%, -50%);
+
+    width: var(--diametro-aro);
+    aspect-ratio: 1 / 1;
+
+    z-index: 10;
+}
+
+
+/* =====================================
+   CÍRCULOS
+   ===================================== */
+
+.ring svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    pointer-events: none;
+}
+
+/* El círculo rosa de fondo queda transparente.
+   El trazo de progreso dibuja el aro rosa. */
+
+.circulo-rosa {
+    fill: none;
+}
+
+.circulo-violeta {
+    fill: var(--color-aro-violeta);
+}
+
+.circulo-blanco {
+    fill: var(--color-centro);
+}
+
+
+/* =====================================
+   PROGRESO DEL AUDIO
+   ===================================== */
+
+.progress {
+    fill: none;
+    stroke: var(--color-progreso);
+    stroke-width: var(--grosor-rosa);
+    stroke-linecap: round;
+    stroke-linejoin: round;
+
+    /* Sin rotaciones ni reflejos.
+       El sentido está definido por el trazado SVG. */
+
+    transition: stroke-dashoffset 0.15s linear;
+}
+
+
+/* =====================================
+   BOTÓN PLAY / PAUSA
+   ===================================== */
+
+.play-control {
+    position: absolute;
+
+    top: 50%;
+    left: 50%;
+
+    transform: translate(-50%, -50%);
+
+    width: var(--diametro-centro);
+    height: var(--diametro-centro);
+
+    border: none;
+    border-radius: 50%;
+    background: transparent;
+
+    padding: 0;
+    margin: 0;
+
+    cursor: pointer;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    outline: none;
+    box-shadow: none;
+
+    -webkit-tap-highlight-color: transparent;
+
+    z-index: 20;
+}
+
+.play-control:focus,
+.play-control:focus-visible,
+.play-control:active {
+    outline: none;
+    box-shadow: none;
+}
+
+
+/* =====================================
+   TRIÁNGULO PLAY
+   ===================================== */
+
+.play-icon {
+    display: block;
+    width: 0;
+    height: 0;
+
+    margin-left: var(--play-desplazamiento);
+
+    border-top: var(--play-alto) solid transparent;
+    border-bottom: var(--play-alto) solid transparent;
+    border-left: var(--play-ancho) solid #000000;
+
+    flex-shrink: 0;
+}
+
+
+/* =====================================
+   BARRAS DE PAUSA
+   ===================================== */
+
+.pause-icon {
+    display: none;
+
+    width: 34%;
+    height: 44%;
+
+    align-items: center;
+    justify-content: center;
+
+    gap: 22%;
+}
+
+.pause-icon::before,
+.pause-icon::after {
+    content: "";
+
+    display: block;
+
+    width: 25%;
+    height: 100%;
+
+    background: #000000;
+
+    border-radius: 2px;
+}
+
+
+/* =====================================
+   TEXTO INFERIOR
+   ===================================== */
+
+.texto-instrucciones {
+    position: relative;
+
+    width: var(--ancho-texto);
+    max-width: 100%;
+
+    margin-top: calc(20px + var(--posicion-texto-y));
+    margin-bottom: 11px;
+
+    padding: 0 10px;
+
+    color: #e83d91;
+
+    font-size: var(--tamano-texto);
+
+    font-weight: bold;
+    font-style: italic;
+
+    line-height: 1.3;
+
+    text-align: center;
+}
+
+.texto-instrucciones p {
+    margin: 0;
+}
+
+
+/* =====================================
+   MANO CON CARTEL
+   ===================================== */
+
+.contenedor-mano {
+    width: 100%;
+    max-width: 100%;
+
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+
+    margin-top: var(--posicion-mano-y);
+    margin-bottom: 0;
+    padding: 0;
+
+    position: relative;
+    left: var(--posicion-mano-x);
+}
+
+.imagen-mano {
+    display: block;
+
+    width: var(--ancho-mano);
+    max-width: 100%;
+
+    height: auto;
+
+    margin: 0 auto;
+
+    object-fit: contain;
+    pointer-events: none;
+}
+
+
+/* =====================================
+   BOTÓN INVISIBLE DEL CARTEL
+   ===================================== */
+
+.boton-cartel {
+    position: absolute;
+
+    width: var(--ancho-boton-cartel);
+    height: var(--alto-boton-cartel);
+
+    left: var(--posicion-boton-cartel-x);
+    top: var(--posicion-boton-cartel-y);
+
+    transform: translate(-50%, -50%);
+
+    background: transparent;
+    border: none;
+    padding: 0;
+    margin: 0;
+
+    cursor: pointer;
+
+    z-index: 30;
+
+    outline: none;
+    box-shadow: none;
+
+    -webkit-tap-highlight-color: transparent;
+}
+
+.boton-cartel:focus,
+.boton-cartel:focus-visible,
+.boton-cartel:active {
+    outline: none;
+    box-shadow: none;
+}
+
+
+/* =====================================
+   CELULARES PEQUEÑOS
+   ===================================== */
+
+@media (max-width: 380px) {
+
+    .texto-instrucciones {
+        font-size: 18px;
     }
 
-    /* Estilos de la tarjeta principal */
-    .card {
-      width: 100%;
-      max-width: 480px;
-      background: white;
-      border-radius: 22px;
-      padding: 16px;
-      animation: fade .6s ease;
-      box-sizing: border-box;
+    .imagen-mano {
+        width: var(--ancho-mano);
     }
 
-    @keyframes fade {
-      from { opacity: 0; transform: translateY(12px); }
-      to { opacity: 1; transform: none; }
-    }
+}
 
-    .cover {
-      width: 100%;
-      border-radius: 18px;
-      display: block;
-    }
-
-.controls {
-      display: flex;
-      justify-content: center; /* <-- Agrega esta línea para centrar el botón */
-      gap: 10px;
-      margin-top: 18px;
-    }
-
-button {
-      /* flex: 1;  <-- ELIMINA ESTA LÍNEA */
-      width: 200px; /* <-- Agrega esta línea para controlar qué tan angosto es */
-      padding: 14px;
-      border: none;
-      border-radius: 14px;
-      background: #2f80ed; /* Tu color verde */
-      color: white;
-      font-weight: bold;
-      font-size: 16px;
-      cursor: pointer;
-      transition: .2s;
-    }
-
-    button:hover { transform: translateY(-2px); }
-    button:active { transform: scale(.96); }
-
-/* 1. Quitamos los estilos por defecto del input */
-    #progress {
-      width: 80%;
-      display: block; /* <-- Necesario para poder centrar la barra */
-      margin: 18px auto 0 auto; /* <-- Mantiene el espacio arriba y centra la barra horizontalmente */
-      margin-top: 18px;
-      -webkit-appearance: none; /* Necesario para Chrome/Safari */
-      appearance: none;
-      background: transparent;
-      outline: none;
-    }
-
-    /* 2. Estilos para la BARRA (el fondo por donde se mueve el punto) */
-    /* Para Chrome, Safari, Edge */
-    #progress::-webkit-slider-runnable-track {
-      width: 80%;
-      height: 6px;
-      background: #e0e0e0; /* Color gris para la barra */
-      border-radius: 4px;
-    }
-    /* Para Firefox */
-    #progress::-moz-range-track {
-      width: 80%;
-      height: 6px;
-      background: #e0e0e0; /* Color gris para la barra */
-      border-radius: 4px;
-    }
-
-    /* 3. Estilos SOLO para el PUNTO que avanza */
-    /* Para Chrome, Safari, Edge */
-    #progress::-webkit-slider-thumb {
-      -webkit-appearance: none;
-      height: 16px;
-      width: 16px;
-      border-radius: 50%;
-      background: #2f80ed; /* Aquí ponemos el verde SOLO para el punto */
-      cursor: pointer;
-      margin-top: -5px; /* Centra el punto sobre la barra (alto barra 6px, alto punto 16px) */
-    }
-    /* Para Firefox */
-    #progress::-moz-range-thumb {
-      height: 16px;
-      width: 16px;
-      border-radius: 50%;
-      background: #2f80ed; /* Color verde SOLO para el punto */
-      border: none;
-      cursor: pointer;
-    }
-
-    #time {
-      text-align: center;
-      color: #666;
-      margin-top: 8px;
-    }
-
-    /* Contenedor para centrar la imagen del botón */
-    .contenedor-enlace-web {
-      text-align: center;
-      margin-top: 300px; 
-      margin-bottom: 10px;
-      width: 100%;
-    }
-
-    .enlace-imagen {
-      display: inline-block;
-      text-decoration: none;
-    }
-
-    /* Estilos para la imagen del botón */
-    .imagen-boton {
-      max-width: 260px; /* Tamaño máximo deseado para la imagen (puedes cambiarlo) */
-      width: 100%;       /* Para que sea responsive en celulares */
-      height: auto;      /* Mantiene la proporción de la imagen */
-      display: block;
-      margin: 0 auto;
-      transition: transform 0.2s ease;
-    }
-
-    /* Efecto al pasar el mouse por encima */
-    .imagen-boton:hover {
-      transform: scale(1.05); /* Se agranda un 5% */
-      cursor: pointer;
-    }
-  </style>
+</style>
 </head>
+
 <body>
 
-  <div class="card">
-    <img class="cover" src="portada.png" alt="Portada">
-    
-    <div class="controls">
-      <button id="play">▶ Hear</button>
+<!-- =====================================
+     CONTENEDOR DE TODO EL CONTENIDO
+     ===================================== -->
+
+<div class="contenedor-pagina">
+
+
+    <!-- =====================================
+         PORTADA
+         ===================================== -->
+
+    <div class="card">
+
+        <img
+            class="cover"
+            src="portada_reclinada.jpg"
+            alt="Colores Mitológicos"
+        >
+
+        <!-- REPRODUCTOR CIRCULAR -->
+
+        <div class="ring" id="ring">
+
+            <svg
+                viewBox="0 0 100 100"
+                preserveAspectRatio="none"
+                aria-hidden="true">
+
+                <circle
+                    class="circulo-rosa"
+                    cx="50"
+                    cy="50"
+                    r="50">
+                </circle>
+
+                <circle
+                    class="circulo-violeta"
+                    cx="50"
+                    cy="50"
+                    r="calc(50 - var(--grosor-rosa))">
+                </circle>
+
+                <circle
+                    class="circulo-blanco"
+                    cx="50"
+                    cy="50"
+                    r="calc(50 - var(--grosor-rosa) - var(--grosor-violeta))">
+                </circle>
+
+                <!--
+                    TRAZADO DEL PROGRESO:
+                    Comienza arriba y recorre el círculo
+                    en sentido antihorario.
+                -->
+
+<path
+    id="progress"
+    class="progress"
+    d="
+        M 50 5
+        A 45 45 0 0 1 95 50
+        A 45 45 0 0 1 50 95
+        A 45 45 0 0 1 5 50
+        A 45 45 0 0 1 50 5
+    ">
+</path>
+
+            </svg>
+
+            <!-- BOTÓN PLAY / PAUSA -->
+
+            <button
+                class="play-control"
+                id="playButton"
+                type="button"
+                aria-label="Reproducir música">
+
+                <span
+                    class="play-icon"
+                    id="playIcon">
+                </span>
+
+                <span
+                    class="pause-icon"
+                    id="pauseIcon">
+                </span>
+
+            </button>
+
+        </div>
+
     </div>
-    
-    <input id="progress" type="range" min="0" max="100" value="0">
-    <div id="time">00:00 / 00:00</div>
-    <audio id="audio"><source src="audio.mp3" type="audio/mpeg"></audio>
 
-    <!-- BOTÓN EN FORMA DE IMAGEN -->
-    <div class="contenedor-enlace-web">
-      <!-- 1. Cambia '#' por la URL de tu página web de destino -->
-      <a href="https://readmindbk.github.io/WEB/" class="enlace-imagen" target="_blank">
-        <!-- 2. Cambia 'tu-imagen-boton.png' por el nombre exacto de tu archivo de imagen -->
-        <img class="imagen-boton" src="web.png" alt="Sitio Web">
-      </a>
+
+    <!-- =====================================
+         TEXTO TRADUCIBLE
+         ===================================== -->
+
+    <div class="texto-instrucciones">
+
+        <p>
+            ¡Para disfrutar tu libro al máximo!<br>
+            Utiliza el escáner READMIND
+        </p>
+
     </div>
-  </div>
 
-  <script>
-    const a = document.getElementById('audio');
-    const p = document.getElementById('play');
-    const r = document.getElementById('progress');
-    const t = document.getElementById('time');
 
-    function f(s) {
-      if (!isFinite(s)) return "00:00";
-      let m = Math.floor(s / 60), x = Math.floor(s % 60);
-      return String(m).padStart(2, '0') + ':' + String(x).padStart(2, '0');
+    <!-- =====================================
+         MANO CON CARTEL Y BOTÓN INVISIBLE
+         ===================================== -->
+
+    <div class="contenedor-mano">
+
+        <img
+            class="imagen-mano"
+            src="mano_cartel.gif"
+            alt="Scanner Mind: Explora, descubre, aprende"
+        >
+
+        <!-- ZONA INVISIBLE CLICKEABLE -->
+
+        <button
+            class="boton-cartel"
+            id="botonCartel"
+            type="button"
+            aria-label="Abrir Scanner Mind">
+        </button>
+
+    </div>
+
+</div>
+
+
+<!-- =====================================
+     AUDIO
+     ===================================== -->
+
+<audio
+    id="music"
+    src="audio.mp3"
+    preload="metadata">
+</audio>
+
+
+<script>
+
+/* =====================================
+   ELEMENTOS
+   ===================================== */
+
+const music = document.getElementById("music");
+
+const progress = document.getElementById("progress");
+
+const playButton = document.getElementById("playButton");
+
+const playIcon = document.getElementById("playIcon");
+
+const pauseIcon = document.getElementById("pauseIcon");
+
+const botonCartel = document.getElementById("botonCartel");
+
+
+/* =====================================
+   CONFIGURAR PROGRESO
+   ===================================== */
+
+const radio = 45;
+
+const C = 2 * Math.PI * radio;
+
+/* Un tramo pintado y otro vacío, ambos
+   de la longitud de toda la circunferencia. */
+
+progress.style.strokeDasharray = `${C} ${C}`;
+
+progress.style.strokeDashoffset = 0;
+
+
+/* =====================================
+   MOSTRAR PLAY
+   ===================================== */
+
+function mostrarPlay() {
+
+    playIcon.style.display = "block";
+
+    pauseIcon.style.display = "none";
+
+    playButton.setAttribute(
+        "aria-label",
+        "Reproducir música"
+    );
+
+}
+
+
+/* =====================================
+   MOSTRAR PAUSA
+   ===================================== */
+
+function mostrarPausa() {
+
+    playIcon.style.display = "none";
+
+    pauseIcon.style.display = "flex";
+
+    playButton.setAttribute(
+        "aria-label",
+        "Pausar música"
+    );
+
+}
+
+
+/* =====================================
+   ACTUALIZAR PROGRESO
+   ===================================== */
+
+function actualizarProgreso() {
+
+    if (!music.duration || !isFinite(music.duration)) {
+        return;
     }
 
-    p.onclick = () => {
-      if (a.paused) {
-        a.play();
-        p.textContent = '⏸ Pause';
-        p.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.08)' }, { transform: 'scale(1)' }], { duration: 250 });
-      } else {
-        a.pause();
-        p.textContent = '▶ Hear';
-      }
-    };
+    const porcentaje =
+        music.currentTime / music.duration;
 
-    a.ontimeupdate = () => {
-      r.value = (a.currentTime / (a.duration || 1)) * 100;
-      t.textContent = f(a.currentTime) + ' / ' + f(a.duration);
-    };
+    progress.style.strokeDashoffset =
+        C * porcentaje;
 
-    r.oninput = () => a.currentTime = (r.value / 100) * (a.duration || 0);
-    a.onended = () => p.textContent = '▶ Hear';
-  </script>
+}
+
+
+/* =====================================
+   PLAY / PAUSA
+   ===================================== */
+
+playButton.addEventListener("click", () => {
+
+    if (music.paused) {
+
+        if (music.ended) {
+
+            music.currentTime = 0;
+
+            progress.style.strokeDashoffset = 0;
+
+        }
+
+        music.play().catch(() => {
+
+            mostrarPlay();
+
+        });
+
+    } else {
+
+        music.pause();
+
+    }
+
+});
+
+
+/* =====================================
+   EVENTOS DEL AUDIO
+   ===================================== */
+
+music.addEventListener("play", () => {
+    mostrarPausa();
+});
+
+music.addEventListener("pause", () => {
+
+    if (!music.ended) {
+        mostrarPlay();
+    }
+
+});
+
+music.addEventListener("timeupdate", () => {
+    actualizarProgreso();
+});
+
+music.addEventListener("ended", () => {
+
+    progress.style.strokeDashoffset = 0;
+
+    mostrarPlay();
+
+});
+
+music.addEventListener("loadedmetadata", () => {
+    progress.style.strokeDashoffset = 0;
+});
+
+
+/* =====================================
+   ACCIÓN DEL BOTÓN DEL CARTEL
+   ===================================== */
+
+botonCartel.addEventListener("click", () => {
+
+    window.open(
+        "https://readmindbk.github.io/ScannerMind",
+        "_blank"
+    );
+
+});
+
+
+/* =====================================
+   ESTADO INICIAL
+   ===================================== */
+
+mostrarPlay();
+
+</script>
 
 </body>
 </html>
